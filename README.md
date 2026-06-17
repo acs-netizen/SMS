@@ -65,6 +65,24 @@ python app.py
 이후 감시 채널에 새 글이 올라오면 자동으로 분류·분석하여
 `NOTIFY_USER_EMAIL`(또는 `NOTIFY_USER_ID`) 사용자에게 결과를 DM 으로 보냅니다.
 
+## 5. 상시 배포 (서버에서 계속 실행)
+
+봇은 떠 있는 동안에만 새 글을 감지합니다. 서버/VM/컨테이너 호스트에 배포해
+자동 재시작·주기 재학습까지 설정하는 방법은 **[`deploy/README.md`](deploy/README.md)** 참고.
+
+```bash
+# Docker (권장)
+cp .env.example .env            # 토큰 등 채우기
+docker compose run --rm relearn # 최초 기준 학습
+docker compose up -d --build    # 상시 가동(자동 재시작)
+```
+
+| 파일 | 역할 |
+|------|------|
+| `Dockerfile` / `docker-compose.yml` | 봇 이미지 빌드 및 상시 가동(`restart: unless-stopped`) |
+| `deploy/systemd/*.service` `*.timer` | 바레메탈 배포용 자동 재시작 + 주기 재학습 |
+| `deploy/crontab.example` | cron 기반 주기 재학습 예시 |
+
 ## 환경 변수
 
 `.env.example` 참고. 핵심:

@@ -1,0 +1,11 @@
+# 기준 주기 재학습용 crontab 예시 (systemd timer 를 못 쓰는 환경용 대안)
+#
+# 설치:  crontab -e  → 아래 한 줄 추가
+# 확인:  crontab -l
+#
+# ── Docker 배포 시 ──────────────────────────────────────────────
+# 매주 월요일 03:00 기준 재학습
+0 3 * * 1 cd /opt/sms && docker compose run --rm relearn >> /var/log/sms-relearn.log 2>&1
+
+# ── 바레메탈(venv) 배포 시 ──────────────────────────────────────
+# 0 3 * * 1 cd /opt/sms && .venv/bin/python -m scripts.learn_criteria >> /var/log/sms-relearn.log 2>&1

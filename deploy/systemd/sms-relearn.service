@@ -1,0 +1,13 @@
+# 심사 기준 재학습 (one-shot). sms-relearn.timer 가 주기적으로 호출.
+[Unit]
+Description=SMS 심사 기준 재학습
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/sms
+EnvironmentFile=/opt/sms/.env
+ExecStart=/opt/sms/.venv/bin/python -m scripts.learn_criteria
+User=sms
+Group=sms

@@ -1,0 +1,18 @@
+# 기준 주기 재학습 타이머 (기본: 매주 월요일 03:00)
+#
+# 설치 예:
+#   sudo cp deploy/systemd/sms-relearn.service /etc/systemd/system/
+#   sudo cp deploy/systemd/sms-relearn.timer   /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now sms-relearn.timer
+#   systemctl list-timers sms-relearn.timer    # 다음 실행 시각 확인
+[Unit]
+Description=SMS 심사 기준 주기 재학습 타이머
+
+[Timer]
+OnCalendar=Mon *-*-* 03:00:00
+# 컨테이너/머신이 꺼져 있어 지나친 실행은 부팅 후 보충 실행
+Persistent=true
+
+[Install]
+WantedBy=timers.target

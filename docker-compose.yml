@@ -1,0 +1,32 @@
+# 고객 심사 분석 봇 배포용 Compose 정의
+#
+#   docker compose up -d --build      # 봇 상시 가동(자동 재시작)
+#   docker compose logs -f bot        # 로그 확인
+#   docker compose run --rm relearn   # 기준 재학습(수동/cron 에서 호출)
+#
+# 비밀값(SLACK_*, ANTHROPIC_API_KEY)은 .env 파일에 두며, git 에 올리지 않습니다.
+
+services:
+  bot:
+    build: .
+    image: sms-screening-bot
+    container_name: sms-bot
+    env_file: .env
+    # 컨테이너/호스트 재시작 시 자동 복구. 수동 중지(stop) 전까지 항상 재가동.
+    restart: unless-stopped
+    # 학습된 기준을 호스트에 보존 (재시작해도 유지)
+    volumes:
+      - ./data:/app/data
+    command: ["python", "app.py"]
+
+  # 기준 재학습 전용 (상시 실행 아님).
+  # 호스트의 cron/systemd timer 에서 `docker compose run --rm relearn` 로 주기 실행.
+  # profiles 로 묶어 `docker compose up` 시 자동 기동되지 않게 합니다.
+  relearn:
+    build: .
+    image: sms-screening-bot
+    env_file: .env
+    profiles: ["tools"]
+    volumes:
+      - ./data:/app/data
+    command: ["python", "-m", "scripts.learn_criteria"]

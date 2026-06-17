@@ -1,0 +1,25 @@
+# 바레메탈(venv) 배포용 systemd 유닛 — 봇 상시 가동 + 자동 재시작
+#
+# 설치 예:
+#   sudo cp deploy/systemd/sms-bot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now sms-bot.service
+#
+# 전제: 코드가 /opt/sms 에 있고, /opt/sms/.venv 에 의존성 설치, /opt/sms/.env 작성 완료.
+[Unit]
+Description=SMS 고객 심사 분석 Slack 봇 (Socket Mode)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/sms
+EnvironmentFile=/opt/sms/.env
+ExecStart=/opt/sms/.venv/bin/python app.py
+Restart=always
+RestartSec=5
+User=sms
+Group=sms
+
+[Install]
+WantedBy=multi-user.target
