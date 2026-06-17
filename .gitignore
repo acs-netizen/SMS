@@ -1,0 +1,18 @@
+# Secrets / local config
+.env
+.env.local
+
+# Generated criteria / runtime data
+data/*.json
+!data/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Logs
+*.log
